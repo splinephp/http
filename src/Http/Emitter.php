@@ -7,7 +7,12 @@ namespace Spline\Http;
 use Psr\Http\Message\ResponseInterface;
 
 /**
+ * @author    Woody Gilk
  * @author    Maarten Thiebou
+ *
+ * @see       https://github.com/http-interop/response-sender
+ *
+ * @copyright Woody Gilk
  * @copyright SplinePhp
  * @license   https://opensource.org/licenses/MIT
  */
