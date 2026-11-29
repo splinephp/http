@@ -29,14 +29,27 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          coverage: none
+          coverage: ${{ matrix.php == '8.5' && 'pcov' || 'none' }}
           extensions: libxml, simplexml
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist --optimize-autoloader
 
       - name: Run tests
+        if: matrix.php != '8.5'
         run: vendor/bin/phpunit --no-coverage
+
+      - name: Run tests with coverage
+        if: matrix.php == '8.5'
+        run: vendor/bin/phpunit --coverage-clover=coverage.xml
+
+      - name: Upload coverage reports to Codecov
+        if: matrix.php == '8.5'
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          slug: splinephp/http
+          files: coverage.xml
 
   phpstan:
     runs-on: ubuntu-latest
