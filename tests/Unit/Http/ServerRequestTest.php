@@ -223,6 +223,19 @@ class ServerRequestTest extends TestCase
         $this->assertSame('1', (string) $parsed->a);
     }
 
+    public function testXmlWithEmptyRootElementIsParsed(): void
+    {
+        // An empty SimpleXMLElement is falsy; it must still count as parsed.
+        foreach (['<root/>', '<root></root>', '<root attr="x"/>'] as $xml) {
+            $request = new ServerRequest('POST', '/', ['Content-Type' => 'application/xml'], $xml);
+
+            $parsed = $request->getParsedBody();
+
+            $this->assertInstanceOf(\SimpleXMLElement::class, $parsed, $xml);
+            $this->assertSame('root', $parsed->getName(), $xml);
+        }
+    }
+
     public function testMalformedXmlIsNull(): void
     {
         // Unlike JSON, the XML parser stays fail-soft: libxml reports partial

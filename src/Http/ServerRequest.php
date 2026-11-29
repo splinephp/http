@@ -111,7 +111,9 @@ class ServerRequest implements ServerRequestInterface
             libxml_clear_errors();
             libxml_use_internal_errors($backup_errors);
 
-            return $result ?: null;
+            // An element with no children or text is falsy, so compare
+            // against false: `<a/>` is a valid document, not a parse failure.
+            return false === $result ? null : $result;
         };
 
         $this->registerMediaTypeParser('application/xml', $xmlParserCallable);
