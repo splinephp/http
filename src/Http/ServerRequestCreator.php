@@ -4,19 +4,7 @@ declare(strict_types = 1);
 
 namespace Spline\Http;
 
-use function array_key_exists;
-use function array_keys;
-use function current;
-use function explode;
-
 use InvalidArgumentException;
-
-use function is_array;
-use function is_int;
-use function is_resource;
-use function is_string;
-use function preg_match;
-
 use Psr\Http\Message\ServerRequestFactoryInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -26,11 +14,6 @@ use Psr\Http\Message\UploadedFileInterface;
 use Psr\Http\Message\UriFactoryInterface;
 use Psr\Http\Message\UriInterface;
 use RuntimeException;
-
-use function str_replace;
-use function strtolower;
-use function substr;
-use function trim;
 
 final class ServerRequestCreator implements ServerRequestCreatorInterface
 {
@@ -42,7 +25,6 @@ final class ServerRequestCreator implements ServerRequestCreatorInterface
     ) {
     }
 
-
     public function fromGlobals(): ServerRequestInterface
     {
         $server = $_SERVER;
@@ -50,7 +32,7 @@ final class ServerRequestCreator implements ServerRequestCreatorInterface
             $server['REQUEST_METHOD'] = 'GET';
         }
 
-        $headers = \function_exists('getallheaders') ? getallheaders() : static::getHeadersFromServer($_SERVER);
+        $headers = \function_exists('getallheaders') ? \getallheaders() : static::getHeadersFromServer($_SERVER);
 
         $post = null;
         if ('POST' === $this->getMethodFromEnv($server)) {
@@ -79,13 +61,13 @@ final class ServerRequestCreator implements ServerRequestCreatorInterface
     {
         $method = $this->getMethodFromEnv($server);
         $uri = $this->getUriFromEnvWithHTTP($server);
-        $protocol = isset($server['SERVER_PROTOCOL']) ? str_replace('HTTP/', '', $server['SERVER_PROTOCOL']) : '1.1';
+        $protocol = isset($server['SERVER_PROTOCOL']) ? \str_replace('HTTP/', '', $server['SERVER_PROTOCOL']) : '1.1';
 
         $serverRequest = $this->serverRequestFactory->createServerRequest($method, $uri, $server);
         foreach ($headers as $name => $value) {
             // Because PHP automatically casts array keys set with numeric strings to integers, we have to make sure
             // that numeric headers will not be sent along as integers, as withAddedHeader can only accept strings.
-            if (is_int($name)) {
+            if (\is_int($name)) {
                 $name = (string)$name;
             }
             $serverRequest = $serverRequest->withAddedHeader($name, $value);
@@ -109,9 +91,9 @@ final class ServerRequestCreator implements ServerRequestCreatorInterface
             return $serverRequest;
         }
 
-        if (is_resource($body)) {
+        if (\is_resource($body)) {
             $body = $this->streamFactory->createStreamFromResource($body);
-        } elseif (is_string($body)) {
+        } elseif (\is_string($body)) {
             $body = $this->streamFactory->createStream($body);
         } elseif (!$body instanceof StreamInterface) {
             throw new InvalidArgumentException('The $body parameter to ServerRequestCreator::fromArrays must be string, resource or StreamInterface');
@@ -129,25 +111,25 @@ final class ServerRequestCreator implements ServerRequestCreatorInterface
         foreach ($server as $key => $value) {
             // Apache prefixes environment variables with REDIRECT_
             // if they are added by rewrite rules
-            if (str_starts_with($key, 'REDIRECT_')) {
-                $key = substr($key, 9);
+            if (\str_starts_with($key, 'REDIRECT_')) {
+                $key = \substr($key, 9);
 
                 // We will not overwrite existing variables with the
                 // prefixed versions, though
-                if (array_key_exists($key, $server)) {
+                if (\array_key_exists($key, $server)) {
                     continue;
                 }
             }
 
-            if ($value && str_starts_with($key, 'HTTP_')) {
-                $name = str_replace('_', '-', strtolower(substr($key, 5)));
+            if ($value && \str_starts_with($key, 'HTTP_')) {
+                $name = \str_replace('_', '-', \strtolower(\substr($key, 5)));
                 $headers[$name] = $value;
 
                 continue;
             }
 
-            if ($value && str_starts_with($key, 'CONTENT_')) {
-                $name = 'content-' . strtolower(substr($key, 8));
+            if ($value && \str_starts_with($key, 'CONTENT_')) {
+                $name = 'content-' . \strtolower(\substr($key, 8));
                 $headers[$name] = $value;
 
                 continue;
@@ -192,9 +174,9 @@ final class ServerRequestCreator implements ServerRequestCreatorInterface
         foreach ($files as $key => $value) {
             if ($value instanceof UploadedFileInterface) {
                 $normalized[$key] = $value;
-            } elseif (is_array($value) && isset($value['tmp_name'])) {
+            } elseif (\is_array($value) && isset($value['tmp_name'])) {
                 $normalized[$key] = $this->createUploadedFileFromSpec($value);
-            } elseif (is_array($value)) {
+            } elseif (\is_array($value)) {
                 $normalized[$key] = $this->normalizeFiles($value);
             } else {
                 throw new InvalidArgumentException('Invalid value in files specification');
@@ -216,7 +198,7 @@ final class ServerRequestCreator implements ServerRequestCreatorInterface
      */
     private function createUploadedFileFromSpec(array $value): array|UploadedFileInterface
     {
-        if (is_array($value['tmp_name'])) {
+        if (\is_array($value['tmp_name'])) {
             return $this->normalizeNestedFileSpec($value);
         }
 
@@ -251,7 +233,7 @@ final class ServerRequestCreator implements ServerRequestCreatorInterface
     {
         $normalizedFiles = [];
 
-        foreach (array_keys($files['tmp_name']) as $key) {
+        foreach (\array_keys($files['tmp_name']) as $key) {
             $spec = [
                 'tmp_name' => $files['tmp_name'][$key],
                 'size' => $files['size'][$key],
@@ -300,7 +282,7 @@ final class ServerRequestCreator implements ServerRequestCreatorInterface
         }
 
         if (isset($server['HTTP_HOST'])) {
-            if (1 === preg_match('/^(.+)\:(\d+)$/', $server['HTTP_HOST'], $matches)) {
+            if (1 === \preg_match('/^(.+)\:(\d+)$/', $server['HTTP_HOST'], $matches)) {
                 $uri = $this->withHostIfValid($uri, $matches[1], (int)$matches[2]);
             } else {
                 $uri = $this->withHostIfValid($uri, $server['HTTP_HOST']);
@@ -310,7 +292,7 @@ final class ServerRequestCreator implements ServerRequestCreatorInterface
         }
 
         if (isset($server['REQUEST_URI'])) {
-            $uri = $uri->withPath(current(explode('?', $server['REQUEST_URI'])));
+            $uri = $uri->withPath(\current(\explode('?', $server['REQUEST_URI'])));
         }
 
         if (isset($server['QUERY_STRING'])) {

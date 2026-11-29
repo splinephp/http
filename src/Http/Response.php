@@ -4,13 +4,9 @@ declare(strict_types = 1);
 
 namespace Spline\Http;
 
-use const ENT_QUOTES;
-
 use InvalidArgumentException;
 use JsonException;
 use Psr\Http\Message\{ResponseInterface, StreamInterface};
-
-use function sprintf;
 
 class Response implements ResponseInterface
 {
@@ -70,7 +66,7 @@ class Response implements ResponseInterface
     public function withStatus(int $code, $reasonPhrase = ''): self
     {
         if ($code < 100 || $code > 599) {
-            throw new InvalidArgumentException(sprintf(
+            throw new InvalidArgumentException(\sprintf(
                 'Status code has to be an integer between 100 and 599. A status code of %d was given',
                 $code
             ));
@@ -107,22 +103,22 @@ class Response implements ResponseInterface
             $jsonOptions |= JSON_PRETTY_PRINT;
         }
 
-        if (is_string($body)) {
-            $isValid = function_exists('json_validate')
-                ? json_validate($body)
-                : (json_decode($body) !== null || json_last_error() === JSON_ERROR_NONE);
+        if (\is_string($body)) {
+            $isValid = \function_exists('json_validate')
+                ? \json_validate($body)
+                : (\json_decode($body) !== null || \json_last_error() === JSON_ERROR_NONE);
 
             if (!$isValid) {
                 throw new JsonException('Invalid JSON payload');
             }
             $bodyContent = $body;
         } else {
-            $bodyContent = json_encode($body, $jsonOptions);
+            $bodyContent = \json_encode($body, $jsonOptions);
         }
 
         return new self(
             $status,
-            array_merge(['Content-Type' => 'application/json'], $headers),
+            \array_merge(['Content-Type' => 'application/json'], $headers),
             Stream::create($bodyContent)
         );
     }
@@ -149,14 +145,14 @@ class Response implements ResponseInterface
 
     public static function redirect(string $url, int $status = 302): self
     {
-        if (!in_array($status, self::REDIRECT_CODES, true)) {
-            throw new InvalidArgumentException(sprintf(
+        if (!\in_array($status, self::REDIRECT_CODES, true)) {
+            throw new InvalidArgumentException(\sprintf(
                 'The redirect status code must be one of: %s',
-                implode(', ', self::REDIRECT_CODES)
+                \implode(', ', self::REDIRECT_CODES)
             ));
         }
 
-        $safeUrl = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+        $safeUrl = \htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
 
         $body = <<<HTML
         <!DOCTYPE html>
