@@ -17,23 +17,48 @@ composer require spline/http
 - PHP 8.2 or higher
 - PSR-7 HTTP Message interfaces (`psr/http-message` ^2.0)
 - PSR-17 HTTP Factory interfaces (`psr/http-factory` ^1.0)
+- `ext-libxml` and `ext-simplexml` for parsing XML request bodies (enabled in
+  almost every PHP build)
+
+The package declares `psr/http-message-implementation` and
+`psr/http-factory-implementation`, so it satisfies libraries that ask for any
+PSR-7 or PSR-17 implementation.
 
 ## Features
 
-This package provides a complete PSR-7 implementation including:
+This package provides a complete PSR-7 and PSR-17 implementation including:
 
 - **Request/Response**: Full PSR-7 HTTP message implementation
+- **Psr17Factory**: One class implementing every PSR-17 factory interface
 - **ServerRequest**: Server-side request handling with superglobal parsing and automatic body parsing
-- **Uri**: URI parsing and manipulation
+- **Uri**: URI parsing and manipulation, with strict validation of hosts and schemes
 - **Stream**: Stream implementation for request/response bodies
 - **UploadedFile**: File upload handling with validation
-- **Emitter**: Response emitters for sending HTTP responses
+- **Emitter**: Sends a response's status line, headers and body through PHP's SAPI
 - **ServerRequestCreator**: Factory for creating ServerRequest from globals
 - **ServerRequestCreatorFactory**: Static factory for creating ServerRequestCreator instances
 - **Static Response Helpers**: Convenient methods for creating common HTTP responses (JSON, HTML, redirects, etc.)
 - **Body Parsers**: Built-in parsers for JSON, XML, and form data with extensible parser registration
+- **Start-line validation**: Methods, protocol versions and reason phrases that could break out of the start line (for example by containing CR or LF) are rejected
 
 ## Usage
+
+### Using the PSR-17 factory
+
+`Psr17Factory` implements all six PSR-17 factory interfaces, so one instance
+can be passed wherever a request, response, server request, stream, uploaded
+file or URI factory is expected:
+
+```php
+use Spline\Http\Factory\Psr17Factory;
+
+$factory = new Psr17Factory();
+
+$request  = $factory->createRequest('GET', 'https://example.com');
+$response = $factory->createResponse(404);
+$stream   = $factory->createStream('Hello World');
+$uri      = $factory->createUri('https://example.com/path?q=1');
+```
 
 ### Creating a Response
 
@@ -114,6 +139,9 @@ string, and throws `JsonException` if a string is not valid JSON.
 `application/x-www-form-urlencoded`. Media types with a structured syntax
 suffix (RFC 6839) fall back to the parser for that suffix, so
 `application/vnd.api+json` is handled by the JSON parser.
+
+The JSON and form parsers return an array; the XML parsers return a
+`SimpleXMLElement`.
 
 ```php
 use Spline\Http\Factory\ServerRequestCreatorFactory;
@@ -213,6 +241,22 @@ vendor/bin/phpunit --testsuite Http          # unit tests
 vendor/bin/phpunit --testsuite Integration   # PSR-7 conformance tests
 ```
 
+## Credits
+
+Spline HTTP builds on the work of others, each under the MIT license:
+
+- [nyholm/psr7](https://github.com/Nyholm/psr7) by Tobias Nyholm and Martijn
+  van der Ven, with code from [guzzlehttp/psr7](https://github.com/guzzle/psr7):
+  the PSR-7 messages, streams, URIs, uploaded files and the PSR-17 factory.
+- [nyholm/psr7-server](https://github.com/Nyholm/psr7-server): the
+  `ServerRequestCreator`.
+- [slim-http](https://github.com/slimphp/Slim-Http) by the Slim Framework team:
+  the media-type body parsing in `ServerRequest`.
+- [http-interop/response-sender](https://github.com/http-interop/response-sender)
+  by Woody Gilk: the `Emitter`.
+
+Each ported file names its original authors and copyright holder.
+
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).
