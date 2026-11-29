@@ -10,11 +10,18 @@ use Psr\Http\Message\StreamInterface;
 /**
  * Trait implementing functionality common to requests and responses.
  *
- * @author Michael Dowling and contributors to guzzlehttp/psr7
- * @author Tobias Nyholm <tobias.nyholm@gmail.com>
- * @author Martijn van der Ven <martijn@vanderven.se>
+ * @author    Michael Dowling and contributors to guzzlehttp/psr7
+ * @author    Tobias Nyholm <tobias.nyholm@gmail.com>
+ * @author    Martijn van der Ven <martijn@vanderven.se>
+ * @author    Maarten Thiebou
  *
- * @internal should not be used outside of Nyholm/Psr7 as it does not fall under our BC promise
+ * @see       https://github.com/Nyholm/psr7
+ *
+ * @copyright Tobias Nyholm
+ * @copyright SplinePhp
+ * @license   https://opensource.org/licenses/MIT
+ *
+ * @internal
  */
 trait MessageTrait
 {

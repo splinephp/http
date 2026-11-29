@@ -15,6 +15,17 @@ use Psr\Http\Message\UriFactoryInterface;
 use Psr\Http\Message\UriInterface;
 use RuntimeException;
 
+/**
+ * @author    Tobias Nyholm <tobias.nyholm@gmail.com>
+ * @author    Martijn van der Ven <martijn@vanderven.se>
+ * @author    Maarten Thiebou
+ *
+ * @see       https://github.com/Nyholm/psr7-server
+ *
+ * @copyright Tobias Nyholm
+ * @copyright SplinePhp
+ * @license   https://opensource.org/licenses/MIT
+ */
 final class ServerRequestCreator implements ServerRequestCreatorInterface
 {
     public function __construct(

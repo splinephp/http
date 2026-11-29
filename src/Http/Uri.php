@@ -9,11 +9,18 @@ use Psr\Http\Message\UriInterface;
 /**
  * PSR-7 URI implementation.
  *
- * @author Michael Dowling
- * @author Tobias Schultze
- * @author Matthew Weier O'Phinney
- * @author Tobias Nyholm <tobias.nyholm@gmail.com>
- * @author Martijn van der Ven <martijn@vanderven.se>
+ * @author    Michael Dowling
+ * @author    Tobias Schultze
+ * @author    Matthew Weier O'Phinney
+ * @author    Tobias Nyholm <tobias.nyholm@gmail.com>
+ * @author    Martijn van der Ven <martijn@vanderven.se>
+ * @author    Maarten Thiebou
+ *
+ * @see       https://github.com/Nyholm/psr7
+ *
+ * @copyright Tobias Nyholm
+ * @copyright SplinePhp
+ * @license   https://opensource.org/licenses/MIT
  */
 class Uri implements UriInterface
 {

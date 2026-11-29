@@ -6,6 +6,11 @@ namespace Spline\Http;
 
 use Psr\Http\Message\ResponseInterface;
 
+/**
+ * @author    Maarten Thiebou
+ * @copyright SplinePhp
+ * @license   https://opensource.org/licenses/MIT
+ */
 class Emitter implements EmitterInterface
 {
     public function emit(ResponseInterface $response): void

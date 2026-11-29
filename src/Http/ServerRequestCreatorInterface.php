@@ -6,6 +6,17 @@ namespace Spline\Http;
 
 use Psr\Http\Message\ServerRequestInterface;
 
+/**
+ * @author    Tobias Nyholm <tobias.nyholm@gmail.com>
+ * @author    Martijn van der Ven <martijn@vanderven.se>
+ * @author    Maarten Thiebou
+ *
+ * @see       https://github.com/Nyholm/psr7-server
+ *
+ * @copyright Tobias Nyholm
+ * @copyright SplinePhp
+ * @license   https://opensource.org/licenses/MIT
+ */
 interface ServerRequestCreatorInterface
 {
     public function fromGlobals(): ServerRequestInterface;

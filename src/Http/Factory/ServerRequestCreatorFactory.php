@@ -7,6 +7,11 @@ namespace Spline\Http\Factory;
 use Spline\Http\ServerRequestCreator;
 use Spline\Http\ServerRequestCreatorInterface;
 
+/**
+ * @author    Maarten Thiebou
+ * @copyright SplinePhp
+ * @license   https://opensource.org/licenses/MIT
+ */
 class ServerRequestCreatorFactory
 {
     public static function create(): ServerRequestCreatorInterface

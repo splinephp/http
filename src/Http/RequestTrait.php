@@ -7,6 +7,18 @@ namespace Spline\Http;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\UriInterface;
 
+/**
+ * @author    Michael Dowling and contributors to guzzlehttp/psr7
+ * @author    Tobias Nyholm <tobias.nyholm@gmail.com>
+ * @author    Martijn van der Ven <martijn@vanderven.se>
+ * @author    Maarten Thiebou
+ *
+ * @see       https://github.com/Nyholm/psr7
+ *
+ * @copyright Tobias Nyholm
+ * @copyright SplinePhp
+ * @license   https://opensource.org/licenses/MIT
+ */
 trait RequestTrait
 {
     private string $method;

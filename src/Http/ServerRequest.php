@@ -9,11 +9,22 @@ use Spline\Http\Exception\PayloadTooLargeException;
 use Psr\Http\Message\{ServerRequestInterface, StreamInterface, UploadedFileInterface, UriInterface};
 
 /**
- * @author Michael Dowling and contributors to guzzlehttp/psr7
- * @author Tobias Nyholm <tobias.nyholm@gmail.com>
- * @author Martijn van der Ven <martijn@vanderven.se>
+ * The media-type body parsing (registerMediaTypeParser(), getContentType(),
+ * getMediaType() and the lazy getParsedBody()) is adapted from Slim-Http's
+ * ServerRequest decorator.
  *
- * @final This class should never be extended. See https://github.com/Nyholm/psr7/blob/master/doc/final.md
+ * @author    Michael Dowling and contributors to guzzlehttp/psr7
+ * @author    Tobias Nyholm <tobias.nyholm@gmail.com>
+ * @author    Martijn van der Ven <martijn@vanderven.se>
+ * @author    Maarten Thiebou
+ *
+ * @see       https://github.com/Nyholm/psr7
+ * @see       https://github.com/slimphp/Slim-Http
+ *
+ * @copyright Tobias Nyholm
+ * @copyright Slim Framework
+ * @copyright SplinePhp
+ * @license   https://opensource.org/licenses/MIT
  */
 class ServerRequest implements ServerRequestInterface
 {

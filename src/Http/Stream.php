@@ -7,11 +7,16 @@ namespace Spline\Http;
 use Psr\Http\Message\StreamInterface;
 
 /**
- * @author Michael Dowling and contributors to guzzlehttp/psr7
- * @author Tobias Nyholm <tobias.nyholm@gmail.com>
- * @author Martijn van der Ven <martijn@vanderven.se>
+ * @author    Michael Dowling and contributors to guzzlehttp/psr7
+ * @author    Tobias Nyholm <tobias.nyholm@gmail.com>
+ * @author    Martijn van der Ven <martijn@vanderven.se>
+ * @author    Maarten Thiebou
  *
- * @final This class should never be extended. See https://github.com/Nyholm/psr7/blob/master/doc/final.md
+ * @see       https://github.com/Nyholm/psr7
+ *
+ * @copyright Tobias Nyholm
+ * @copyright SplinePhp
+ * @license   https://opensource.org/licenses/MIT
  */
 class Stream implements StreamInterface
 {
