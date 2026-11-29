@@ -50,6 +50,8 @@ class Response implements ResponseInterface
         $this->reasonPhrase = '' === $reason && isset(self::PHRASES[$this->statusCode])
             ? self::PHRASES[$status]
             : $reason;
+        $this->assertReasonPhrase($this->reasonPhrase);
+        $this->assertProtocolVersion($version);
         $this->protocol = $version;
     }
 
@@ -77,9 +79,24 @@ class Response implements ResponseInterface
         if ('' === $reasonPhrase && isset(self::PHRASES[$new->statusCode])) {
             $reasonPhrase = self::PHRASES[$new->statusCode];
         }
+        $reasonPhrase = (string) $reasonPhrase;
+        $this->assertReasonPhrase($reasonPhrase);
         $new->reasonPhrase = $reasonPhrase;
 
         return $new;
+    }
+
+    /**
+     * The reason phrase is written into the status line, so a CR or LF in it
+     * would let a caller inject headers or split the response (RFC 9112 4).
+     *
+     * @throws \InvalidArgumentException
+     */
+    private function assertReasonPhrase(string $reasonPhrase): void
+    {
+        if (1 !== \preg_match("@^[ \t\x21-\x7E\x80-\xFF]*$@D", $reasonPhrase)) {
+            throw new InvalidArgumentException('Reason phrase must be a valid HTTP reason phrase');
+        }
     }
 
     public static function empty(): self

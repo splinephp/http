@@ -30,7 +30,9 @@ class Request implements RequestInterface
             $uri = new Uri($uri);
         }
 
-        $this->method = $method;
+        $this->assertProtocolVersion($version);
+
+        $this->method = $this->filterMethod($method);
         $this->uri = $uri;
         $this->setHeaders($headers);
         $this->protocol = $version;

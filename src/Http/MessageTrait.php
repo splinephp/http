@@ -40,9 +40,7 @@ trait MessageTrait
      */
     public function withProtocolVersion($version): MessageInterface
     {
-        if (!\is_scalar($version)) {
-            throw new \InvalidArgumentException('Protocol version must be a string');
-        }
+        $this->assertProtocolVersion($version);
 
         if ($this->protocol === $version) {
             return $this;
@@ -157,6 +155,24 @@ trait MessageTrait
         $new->stream = $body;
 
         return $new;
+    }
+
+    /**
+     * The protocol version ends up in the start line, so anything other than
+     * a plain version number (e.g. "1.1\r\nX: y") would let a caller inject
+     * headers or split the message.
+     *
+     * @throws \InvalidArgumentException
+     */
+    private function assertProtocolVersion($version): void
+    {
+        if (!\is_scalar($version)) {
+            throw new \InvalidArgumentException('Protocol version must be a string');
+        }
+
+        if (1 !== \preg_match('@^[0-9]+(?:\.[0-9]+)?$@D', (string) $version)) {
+            throw new \InvalidArgumentException('Protocol version must be a valid HTTP version number');
+        }
     }
 
     private function setHeaders(array $headers): void
